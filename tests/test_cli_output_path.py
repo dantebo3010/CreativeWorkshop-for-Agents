@@ -29,8 +29,10 @@ class CliOutputPathTest(unittest.TestCase):
             output = str(work / "link" / ".." / "new" / "out.png")
             written = object.__new__(CLI.CLI)._write({"path": str(source), "format": "png"}, str(source), "target", output, 1)
             self.assertEqual(written, output)
-            self.assertEqual((base / "real" / "new" / "out.png").read_bytes(), b"png")
-            self.assertFalse((work / "new").exists())
+            # Windows collapses link/.. before following the link. POSIX follows it first.
+            expected, other = (work, real_sub.parent) if os.name == "nt" else (real_sub.parent, work)
+            self.assertEqual((expected / "new" / "out.png").read_bytes(), b"png")
+            self.assertFalse((other / "new").exists())
 
 
 if __name__ == "__main__":

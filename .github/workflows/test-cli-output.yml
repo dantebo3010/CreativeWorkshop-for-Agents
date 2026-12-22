@@ -1,0 +1,13 @@
+name: test-cli-output
+on: [push, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/cli-output-symlink-parent
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyyaml && python -m unittest tests.test_cli_output_path -v
